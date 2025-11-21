@@ -1,0 +1,3884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futures Trading Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* Combined CSS with all styles from both codes */
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --primary-dark: #3a0ca3;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --danger: #e63946;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border: #dee2e6;
+            --card-bg: #ffffff;
+            --body-bg: #f5f7ff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+            --input-bg: white;
+            --input-border: var(--border);
+        }
+
+        .dark-mode {
+            --primary: #4cc9f0;
+            --primary-light: #4895ef;
+            --primary-dark: #4361ee;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --danger: #e63946;
+            --light: #343a40;
+            --dark: #f8f9fa;
+            --gray: #adb5bd;
+            --light-gray: #495057;
+            --border: #495057;
+            --card-bg: #212529;
+            --body-bg: #121212;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            --input-bg: #343a40;
+            --input-border: #495057;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background: var(--body-bg);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-size: 16px;
+            transition: var(--transition);
+            padding: 8px;
+        }
+        
+        .calculator-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 0;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            height: 100vh;
+            max-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            margin: 0 auto;
+            padding: 0;
+        }
+        
+        .calculator-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .calculator-title {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .header-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            transition: var(--transition);
+        }
+        
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* UPDATED: Bottom Navigation */
+        .tab-navigation {
+            display: flex;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        
+        .tab-button {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 12px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .tab-button.active {
+            color: var(--primary);
+        }
+        
+        .tab-button i {
+            font-size: 20px;
+        }
+
+        .calculator-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding-bottom: 0;
+        }
+        
+        .tab-content {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 15px;
+            padding-bottom: 20px;
+            height: 100%;
+        }
+        
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .input-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        
+        .input-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .two-column-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        @media (min-width: 400px) {
+             .two-column-layout {
+                 grid-template-columns: 1fr 1fr;
+             }
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .form-input, .form-select {
+            background: var(--input-bg);
+            color: var(--dark);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 16px;
+            width: 100%;
+            transition: var(--transition);
+            appearance: none;
+        }
+        
+        .input-with-unit {
+            display: flex;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+            background: var(--input-bg);
+        }
+        
+        .input-with-unit input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px 12px;
+            font-size: 16px;
+            color: var(--dark);
+            width: 100%;
+        }
+        
+        .input-with-unit .unit {
+            background: var(--light-gray);
+            padding: 10px 12px;
+            font-size: 15px;
+            color: var(--dark);
+            border-left: 1px solid var(--input-border);
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            min-width: 60px;
+            justify-content: center;
+        }
+        
+        .dark-mode .input-with-unit .unit {
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        /* Results Display */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 400px) {
+             .results-grid {
+                 grid-template-columns: 1fr 1fr;
+             }
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .result-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .result-value.profit { color: var(--success); }
+        .result-value.loss { color: var(--danger); }
+        .result-value.risk-reward { color: var(--primary); }
+        .result-value.size { color: var(--secondary); }
+
+        .dashboard-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .dashboard-label {
+            color: var(--gray);
+            font-weight: 500;
+            font-size: 15px;
+        }
+        
+        .dashboard-value {
+            font-weight: 700;
+            color: var(--dark);
+            font-size: 16px;
+        }
+        
+        .positive {
+            color: var(--success);
+        }
+        
+        .negative {
+            color: var(--danger);
+        }
+
+        .action-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Trade List */
+        .trade-list-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .trade-list {
+            margin-top: 0;
+            padding: 0;
+            list-style: none;
+            flex: 1;
+            overflow-y: auto;
+            border-top: 1px solid var(--border);
+        }
+
+        .trade-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .trade-item.selected {
+            background-color: rgba(67, 97, 238, 0.1);
+            border-left: 3px solid var(--primary);
+            padding-left: 10px;
+        }
+
+        .trade-details {
+            flex: 1;
+            padding: 0 10px;
+        }
+
+        .trade-amount {
+            font-weight: 700;
+            font-size: 17px;
+        }
+
+        .trade-info {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .trade-type {
+            width: 40px;
+            text-align: center;
+            padding: 8px 0;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .trade-type.Win {
+            background: rgba(76, 201, 240, 0.15);
+            color: var(--success);
+        }
+
+        .trade-type.Loss {
+            background: rgba(247, 37, 133, 0.15);
+            color: var(--danger);
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gray);
+            font-size: 16px;
+            padding: 8px;
+            border-radius: 6px;
+            transition: var(--transition);
+            display: none;
+        }
+        
+        .action-btn.delete:hover {
+            color: var(--danger);
+            background: rgba(230, 57, 70, 0.1);
+        }
+
+        .action-btn.restore:hover {
+            color: var(--success);
+            background: rgba(76, 201, 240, 0.1);
+        }
+        
+        /* Strategy Section */
+        .strategy-section {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .strategy-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .strategy-stat {
+            text-align: center;
+        }
+        
+        .strategy-stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        
+        .strategy-stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .strategy-explanation {
+            font-size: 14px;
+            text-align: center;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 20px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: var(--light-gray);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, var(--primary) 100%);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        /* Trade Entry Form */
+        .trade-entry-form {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* PDF Buttons */
+        .pdf-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .pdf-button {
+            flex: 1;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pdf-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .pdf-button.preview {
+            background: var(--primary);
+        }
+        
+        .pdf-button.download {
+            background: var(--success);
+        }
+        
+        /* Character Counter for Notes */
+        .notes-container {
+            position: relative;
+        }
+        
+        .character-counter {
+            position: absolute;
+            bottom: 8px;
+            right: 12px;
+            font-size: 12px;
+            color: var(--gray);
+            background: var(--card-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+        
+        .character-counter.warning {
+            color: var(--warning);
+            font-weight: 600;
+        }
+        
+        .character-counter.error {
+            color: var(--danger);
+            font-weight: 700;
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark);
+            color: var(--light);
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 13px;
+            font-weight: normal;
+        }
+        
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--dark) transparent transparent transparent;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Utility */
+        .hidden { display: none !important; }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+
+        /* Print Styles */
+        @media print {
+            .tab-navigation, .header-actions, .action-button, .pdf-button {
+                display: none !important;
+            }
+            
+            .calculator-container {
+                max-width: 100%;
+                box-shadow: none;
+                height: auto;
+            }
+            
+            .tab-content {
+                display: block !important;
+                padding: 10px;
+            }
+            
+            .input-card, .trade-entry-form {
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+        }
+
+        /* Calendar Styles - IMPROVED with bigger boxes */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-nav {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .calendar-nav:hover {
+            background: var(--primary-dark);
+        }
+        
+        .calendar-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            margin-bottom: 20px;
+            background-color: var(--border);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 600;
+            color: var(--gray);
+            font-size: 14px;
+            padding: 10px 5px;
+            background-color: var(--light-gray);
+        }
+        
+        /* IMPROVED: Bigger calendar day boxes */
+        .calendar-day {
+            background: var(--card-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            padding: 10px 5px;
+            min-height: 110px; /* Increased from 90px */
+            border: none;
+        }
+        
+        .calendar-day:hover {
+            background: var(--light);
+        }
+        
+        .calendar-day.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .calendar-day.other-month {
+            opacity: 0.5;
+            background: var(--light);
+        }
+        
+        .calendar-day.has-trades {
+            background: var(--light);
+        }
+        
+        .day-number {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .day-pnl {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .day-pnl.positive {
+            color: var(--success);
+        }
+        
+        .day-pnl.negative {
+            color: var(--danger);
+        }
+        
+        .calendar-day.active .day-pnl {
+            color: white;
+        }
+        
+        .day-trade-count {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .calendar-day.active .day-trade-count {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* IMPROVED: Trade indicators in calendar */
+        .day-trade-indicators {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            justify-content: center;
+            margin-top: 5px;
+            width: 100%;
+        }
+        
+        .trade-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .trade-indicator.win {
+            background-color: var(--success);
+        }
+        
+        .trade-indicator.loss {
+            background-color: var(--danger);
+        }
+
+        /* Modal for Day Details */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .modal-title {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .day-trades-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        /* NEW: Trade Preview Styles */
+        .trade-preview {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--primary);
+            z-index: 100;
+            max-width: 90%;
+            width: 350px;
+            text-align: center;
+            animation: fadeInOut 3s forwards;
+        }
+        
+        .trade-preview-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .trade-preview-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .trade-preview-item {
+            text-align: left;
+        }
+        
+        .trade-preview-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 2px;
+        }
+        
+        .trade-preview-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .trade-preview-pnl {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+        
+        .trade-preview-pnl.positive {
+            color: var(--success);
+        }
+        
+        .trade-preview-pnl.negative {
+            color: var(--danger);
+        }
+        
+        .trade-preview-success {
+            color: var(--success);
+            font-weight: 600;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            10% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+        
+        /* NEW: Success Notification Styles */
+        .success-notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: fadeInOut 2s forwards;
+        }
+        
+        /* Confirmation Dialog Styles */
+        .confirmation-dialog {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--warning);
+            z-index: 1001;
+            max-width: 90%;
+            width: 300px;
+            text-align: center;
+        }
+        
+        .confirmation-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--warning);
+        }
+        
+        .confirmation-message {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+        
+        .confirmation-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .confirmation-button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+        
+        .confirm-delete {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .cancel-delete {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        /* NEW: Deleted Trades Section */
+        .deleted-trades-section {
+            margin-top: 25px;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+        .deleted-trades-list {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .restore-btn {
+            color: var(--success);
+        }
+
+        .restore-btn:hover {
+            background: rgba(76, 201, 240, 0.1);
+        }
+
+        /* DASHBOARD STYLES */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            text-align: center;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+        
+        .stat-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+        
+        .stat-value.profit { color: var(--success); }
+        .stat-value.loss { color: var(--danger); }
+        .stat-value.risk-reward { color: var(--primary); }
+        .stat-value.size { color: var(--secondary); }
+
+        .chart-section {
+            margin-bottom: 12px;
+        }
+        
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            margin-bottom: 10px;
+        }
+        
+        .chart-card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .chart-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .time-frame-selector {
+            display: flex;
+            gap: 5px;
+            background: var(--light-gray);
+            border-radius: 20px;
+            padding: 4px;
+            flex-wrap: wrap;
+        }
+        
+        .time-frame-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 16px;
+            background: transparent;
+            color: var(--gray);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        
+        .time-frame-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 340px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .chart-small {
+            height: 280px;
+        }
+        
+        .chart-horizontal {
+            height: 380px;
+        }
+
+        .chart-full-width {
+            height: 380px;
+            width: 100%;
+        }
+
+        .trading-errors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .error-tag {
+            background: rgba(247, 37, 133, 0.15);
+            color: var(--warning);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .error-tag.no-errors {
+            background: rgba(76, 201, 240, 0.15);
+            color: var(--success);
+        }
+
+        .strategy-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .strategy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .strategy-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .strategy-value {
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .symbol-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .symbol-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .symbol-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .symbol-value {
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        
+        .stat-box {
+            background: var(--light-gray);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .stat-box-title {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+        
+        .stat-box-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .projection-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+        
+        .projection-item {
+            text-align: center;
+        }
+        
+        .projection-title {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+        
+        .projection-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .time-slots {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+        
+        .time-slot {
+            background: var(--light-gray);
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--dark);
+        }
+        
+        .time-slot.highlight {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Data container styles for charts */
+        .chart-data-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 12px;
+            background: var(--light-gray);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .data-item {
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+            padding: 6px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .data-label {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .data-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .data-value.positive { color: var(--success); }
+        .data-value.negative { color: var(--danger); }
+
+        /* Loading animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(76, 201, 240, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--success);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Enhanced Donut Chart Styles */
+        .donut-chart-container {
+            position: relative;
+            height: 240px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .donut-center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .donut-main-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--dark);
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .donut-main-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .donut-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .donut-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .donut-legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .error-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .error-breakdown-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 4px;
+        }
+
+        .error-breakdown-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* NEW: Improved Projection Chart Styles */
+        .projection-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            justify-content: center;
+        }
+
+        .projection-control-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 20px;
+            background: var(--light-gray);
+            color: var(--gray);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .projection-control-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .simulation-slider {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .simulation-slider label {
+            font-size: 13px;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .simulation-slider input {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .simulation-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .simulation-info-item {
+            text-align: center;
+            padding: 8px;
+            background: var(--light-gray);
+            border-radius: 8px;
+        }
+
+        .simulation-info-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .simulation-info-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .probability-bands {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .probability-band {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .band-color {
+            width: 12px;
+            height: 4px;
+            border-radius: 2px;
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        .scroll-indicator:hover {
+            transform: scale(1.1);
+        }
+
+        /* Responsive breakpoint for mobile devices */
+        @media (max-width: 480px) {
+            .calculator-container {
+                height: 100vh;
+                max-height: 100vh;
+            }
+            
+            body {
+                padding: 0;
+            }
+            
+            .calculator-header {
+                padding: 15px 10px;
+            }
+            
+            .calculator-title {
+                font-size: 18px;
+            }
+            
+            .tab-button {
+                padding: 12px 8px;
+                font-size: 12px;
+            }
+            
+            .tab-content {
+                padding: 15px 10px;
+            }
+            
+            .section-title {
+                font-size: 16px;
+            }
+            
+            .input-card, .trade-entry-form {
+                padding: 15px;
+            }
+            
+            .result-value {
+                font-size: 24px;
+            }
+            
+            .calendar-day {
+                min-height: 100px; /* Adjusted for mobile */
+                padding: 8px 4px;
+            }
+            
+            .day-number {
+                font-size: 14px;
+            }
+            
+            .day-pnl {
+                font-size: 12px;
+            }
+            
+            .day-trade-count {
+                font-size: 10px;
+            }
+            
+            .trade-preview {
+                width: 90%;
+                padding: 15px;
+            }
+            
+            .trade-preview-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+            
+            .chart-small {
+                height: 250px;
+            }
+            
+            .chart-data-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-title {
+                font-size: 18px;
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .time-frame-selector {
+                align-self: flex-end;
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .time-frame-btn {
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <header class="calculator-header">
+        <h1 class="calculator-title">
+            <i class="fas fa-chart-line"></i>
+            Futures Trader Pro
+        </h1>
+        <div class="header-actions">
+            <button class="header-btn" id="darkModeToggle" aria-label="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="calculator-content">
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard-tab">
+            <!-- Account Summary Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">Account Balance</div>
+                    <div class="stat-value profit" id="accountBalance">$8,500.00</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Risk Per Trade</div>
+                    <div class="stat-value" id="riskPerTrade">$36.00</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Win Rate</div>
+                    <div class="stat-value" id="winRate">50.0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Risk:Reward Ratio</div>
+                    <div class="stat-value risk-reward" id="riskReward">1:3</div>
+                </div>
+            </div>
+
+            <!-- Account Balance Chart -->
+            <div class="chart-section">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Account Balance</h2>
+                        <div class="time-frame-selector">
+                            <button class="time-frame-btn active" data-chart="balanceChart" data-timeframe="daily">Daily</button>
+                            <button class="time-frame-btn" data-chart="balanceChart" data-timeframe="weekly">Weekly</button>
+                            <button class="time-frame-btn" data-chart="balanceChart" data-timeframe="monthly">Monthly</button>
+                            <button class="time-frame-btn" data-chart="balanceChart" data-timeframe="yearly">Yearly</button>
+                            <button class="time-frame-btn" data-chart="balanceChart" data-timeframe="all">All Time</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="balanceChart"></canvas>
+                    </div>
+                    <div class="chart-data-container">
+                        <div class="data-item">
+                            <div class="data-label">Total Return</div>
+                            <div class="data-value positive" id="balanceTotalReturn">+70%</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Starting Balance</div>
+                            <div class="data-value" id="balanceStartingBalance">$5,000.00</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Monthly Growth</div>
+                            <div class="data-value positive" id="balanceMonthlyGrowth">+5.8%</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Best Month</div>
+                            <div class="data-value positive" id="balanceBestMonth">October (+12.4%)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance by Symbol -->
+            <div class="chart-section">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Performance by Symbol</h2>
+                        <div class="time-frame-selector">
+                            <button class="time-frame-btn active" data-chart="symbolChart" data-timeframe="daily">Daily</button>
+                            <button class="time-frame-btn" data-chart="symbolChart" data-timeframe="weekly">Weekly</button>
+                            <button class="time-frame-btn" data-chart="symbolChart" data-timeframe="monthly">Monthly</button>
+                            <button class="time-frame-btn" data-chart="symbolChart" data-timeframe="yearly">Yearly</button>
+                            <button class="time-frame-btn" data-chart="symbolChart" data-timeframe="all">All Time</button>
+                        </div>
+                    </div>
+                    <div class="chart-container chart-horizontal">
+                        <canvas id="symbolChart"></canvas>
+                    </div>
+                    <div class="chart-data-container">
+                        <div class="data-item">
+                            <div class="data-label">Symbol Win Rate</div>
+                            <div class="data-value" id="symbolWinRate">71%</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Avg R.R Ratio</div>
+                            <div class="data-value" id="symbolAvgRR">1:3.2</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Correlation Score</div>
+                            <div class="data-value" id="symbolCorrelation">0.42</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Volatility Match</div>
+                            <div class="data-value" id="symbolVolatility">87%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trade Duration Analysis -->
+            <div class="chart-section">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2 class="chart-title">Trade Duration Analysis</h2>
+                        <div class="time-frame-selector">
+                            <button class="time-frame-btn active" data-chart="durationChart" data-timeframe="daily">Daily</button>
+                            <button class="time-frame-btn" data-chart="durationChart" data-timeframe="weekly">Weekly</button>
+                            <button class="time-frame-btn" data-chart="durationChart" data-timeframe="monthly">Monthly</button>
+                            <button class="time-frame-btn" data-chart="durationChart" data-timeframe="yearly">Yearly</button>
+                            <button class="time-frame-btn" data-chart="durationChart" data-timeframe="all">All Time</button>
+                        </div>
+                    </div>
+                    <div class="chart-container chart-horizontal">
+                        <canvas id="durationChart"></canvas>
+                    </div>
+                    <div class="chart-data-container">
+                        <div class="data-item">
+                            <div class="data-label">Avg Trade Duration</div>
+                            <div class="data-value" id="durationAvg">17.7 min</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Max Duration</div>
+                            <div class="data-value" id="durationMax">23 min</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Min Duration</div>
+                            <div class="data-value" id="durationMin">14 min</div>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-label">Optimal Duration</div>
+                            <div class="data-value" id="durationOptimal">18-20 min</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategy Tab -->
+        <div class="tab-content" id="strategy-tab">
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-wallet"></i> Account Setup</h2>
+                <div class="input-card">
+                    <div class="form-group">
+                        <label for="account-capital" class="form-label"><i class="fas fa-piggy-bank"></i> Account Capital</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="account-capital" class="form-input" value="1200" min="0" step="100">
+                            <span class="unit">USD</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="risk-percentage" class="form-label"><i class="fas fa-exclamation-triangle"></i> Risk Per Trade (%)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="risk-percentage" class="form-input" value="3" min="0.1" max="10" step="0.1">
+                            <span class="unit">%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="goal-profit" class="form-label"><i class="fas fa-trophy"></i> Goal Profit</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="goal-profit" class="form-input" value="144" min="0" step="100">
+                            <span class="unit">USD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-cogs"></i> Trading Strategy</h2>
+                <div class="input-card">
+                    <div class="two-column-layout">
+                        <div class="form-group">
+                            <label for="win-rate" class="form-label"><i class="fas fa-chart-line"></i> Win Rate (%)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="win-rate" class="form-input" value="37.5" min="1" max="99" step="1">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="risk-reward" class="form-label"><i class="fas fa-balance-scale"></i> Risk:Reward Ratio</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="risk-reward" class="form-input" value="3" min="0.5" max="10" step="0.1">
+                                <span class="unit">R:R</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-row">
+                        <span class="dashboard-label">Expected Value Per Trade</span>
+                        <span class="dashboard-value positive" id="expected-value">$18.00</span>
+                    </div>
+                    
+                    <div class="dashboard-row">
+                        <span class="dashboard-label">Risk Per Trade</span>
+                        <span class="dashboard-value" id="risk-per-trade">$36.00</span>
+                    </div>
+                    
+                    <div class="dashboard-row">
+                        <span class="dashboard-label">Reward Per Trade</span>
+                        <span class="dashboard-value positive" id="reward-per-trade">$108.00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section" id="results-section">
+                <h2 class="section-title"><i class="fas fa-chart-area"></i> Goal Analysis</h2>
+                
+                <div class="results-grid">
+                    <div class="result-card">
+                        <div class="result-title">Trades Needed</div>
+                        <div class="result-value" id="trades-needed">8</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-title">Winning Trades</div>
+                        <div class="result-value profit" id="winning-trades">3</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-title">Losing Trades</div>
+                        <div class="result-value loss" id="losing-trades">5</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-title">Time (Days)</div>
+                        <div class="result-value size" id="time-days">1</div>
+                    </div>
+                </div>
+
+                <div class="input-card" style="margin-top: 15px;">
+                    <div class="dashboard-row">
+                        <span class="dashboard-label">Total Risk Capital</span>
+                        <span class="dashboard-value" id="total-risk">$180.00</span>
+                    </div>
+                    <div class="dashboard-row">
+                        <span class="dashboard-label">Account After Goal</span>
+                        <span class="dashboard-value positive" id="account-after-goal">$1,344.00</span>
+                    </div>
+                    <div class="dashboard-row">
+                        <span class="dashboard-label">Daily Profit</span>
+                        <span class="dashboard-value positive" id="daily-profit">$144.00</span>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Goal Progress</span>
+                        <span id="progress-percent">89.3%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 89.3%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="action-button" onclick="calculateGoal()">
+                <i class="fas fa-calculator"></i> Calculate Trading Plan
+            </button>
+        </div>
+
+        <!-- Add a Trade Tab -->
+        <div class="tab-content" id="add-trade-tab">
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-plus-circle"></i> Log New Trade</h2>
+                <div class="trade-entry-form">
+                    <!-- Reordered form rows to match image exactly -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="asset-class-select" class="form-label">Asset Class</label>
+                            <select id="asset-class-select" class="form-select">
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="symbol-size-select" class="form-label">Symbol/Size</label>
+                            <select id="symbol-size-select" class="form-select">
+                                <!-- Options will be populated based on asset class selection -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-open-date" class="form-label">Open Date</label>
+                            <input type="date" id="trade-open-date" class="form-input" value="2025-11-20" max="2025-11-20">
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-exit-date" class="form-label">Exit Date</label>
+                            <input type="date" id="trade-exit-date" class="form-input" value="2025-11-20" max="2025-11-20">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-entry" class="form-label">Entry Price</label>
+                            <input type="number" id="trade-entry" class="form-input" value="19000" step="0.25">
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-exit" class="form-label">Exit Price</label>
+                            <input type="number" id="trade-exit" class="form-input" value="19025" step="0.25">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-direction" class="form-label">Direction</label>
+                            <select id="trade-direction" class="form-select">
+                                <option value="Long/Buy">Long/Buy</option>
+                                <option value="Short/Sell">Short/Sell</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-strategy" class="form-label">Strategy</label>
+                            <select id="trade-strategy" class="form-select">
+                                <option value="Up Trend/L.B">Up Trend/L.B</option>
+                                <option value="DN Trend/L.B">DN Trend/L.B</option>
+                                <option value="Double Top">Double Top</option>
+                                <option value="Double Bottom">Double Bottom</option>
+                                <option value="Res.Pullback">Res.Pullback</option>
+                                <option value="Sup.Pullback">Sup.Pullback</option>
+                                <option value="Pivot Reversal.">Pivot Reversal.</option>
+                                <option value="Fibonachi.61.8%">Fibonachi.61.8%</option>
+                                <option value="Fibonachi.50%">Fibonachi.50%</option>
+                                <option value="SMA-Crossover">SMA-Crossover</option>
+                                <option value="Reg.H&S/Bear">Reg.H&S/Bear</option>
+                                <option value="Inver.H&S/bull">Inver.H&S/bull</option>
+                                <option value="Rise Wedge/Bear">Rise Wedge/Bear</option>
+                                <option value="Fall Wedge/Bull">Fall Wedge/Bull</option>
+                                <option value="Flag Rise/Bull">Flag Rise/Bull</option>
+                                <option value="Flag Fall/Bear">Flag Fall/Bear</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="time-frame" class="form-label">Time Frame</label>
+                            <select id="time-frame" class="form-select">
+                                <option value="1 Min">TF: 1 Min</option>
+                                <option value="5 Min">TF: 5 Min</option>
+                                <option value="15 Min">TF: 15 Min</option>
+                                <option value="30 Min">TF: 30 Min</option>
+                                <option value="1 Hr">TF: 1 Hr</option>
+                                <option value="4 Hrs">TF: 4 Hrs</option>
+                                <option value="1 Day">TF: 1 Day</option>
+                                <option value="1 Month">TF: 1 Month</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-stop-loss" class="form-label">Stop Loss</label>
+                            <input type="number" id="trade-stop-loss" class="form-input" value="18975" step="0.25">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-status" class="form-label">Status</label>
+                            <select id="trade-status" class="form-select">
+                                <option value="Win">Win</option>
+                                <option value="Loss">Loss</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-rr" class="form-label">R:R Ratio</label>
+                            <select id="trade-rr" class="form-select">
+                                <option value="1:1">1:1</option>
+                                <option value="1:1.5">1:1.5</option>
+                                <option value="1:2">1:2</option>
+                                <option value="1:2.5">1:2.5</option>
+                                <option value="1:3" selected>1:3</option>
+                                <option value="1:3.5">1:3.5</option>
+                                <option value="1:4">1:4</option>
+                                <option value="1:4.5">1:4.5</option>
+                                <option value="1:5">1:5</option>
+                                <option value="1:5.5">1:5.5</option>
+                                <option value="1:6">1:6</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-contracts" class="form-label">Contracts</label>
+                            <input type="number" id="trade-contracts" class="form-input" value="1" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-commission" class="form-label">Commission</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="trade-commission" class="form-input" value="2.50" step="0.01">
+                                <span class="unit">USD</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="trade-pnl" class="form-label">PnL $</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="trade-pnl" class="form-input" value="108" step="0.01">
+                                <span class="unit">USD</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="trade-pnl-percent" class="form-label">PnL %</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="trade-pnl-percent" class="form-input" value="9.0" step="0.1">
+                                <span class="unit">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group notes-container" style="flex: 2;">
+                            <label for="trade-notes" class="form-label tooltip">
+                                Notes
+                                <span class="tooltiptext">Maximum 100 characters. Keep notes short and focused.</span>
+                            </label>
+                            <textarea id="trade-notes" class="form-input" placeholder="Trade setup notes (max 100 characters)" rows="3" maxlength="100"></textarea>
+                            <div class="character-counter" id="notes-counter">100/100</div>
+                        </div>
+                    </div>
+                    
+                    <button class="action-button" onclick="logTrade()">
+                        <i class="fas fa-save"></i> Save Trade
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-book"></i> Trade History</h2>
+                <div class="trade-list-container">
+                    <ul class="trade-list" id="trade-history-list">
+                        <!-- Trade items will be inserted here by JavaScript -->
+                    </ul>
+                    <p id="no-trades-message" style="text-align: center; color: var(--gray); margin-top: 20px;">No trades logged yet.</p>
+                </div>
+                
+                <div class="pdf-buttons">
+                    <button class="pdf-button preview" onclick="previewPDF()">
+                        <i class="fas fa-eye"></i> Preview PDF
+                    </button>
+                    <button class="pdf-button download" onclick="downloadPDF()">
+                        <i class="fas fa-download"></i> Download PDF
+                    </button>
+                </div>
+                
+                <!-- NEW: Deleted Trades Section -->
+                <div class="deleted-trades-section">
+                    <h2 class="section-title"><i class="fas fa-trash"></i> Deleted Trades</h2>
+                    <div class="deleted-trades-list" id="deleted-trades-list">
+                        <!-- Deleted trade items will be inserted here by JavaScript -->
+                    </div>
+                    <p id="no-deleted-trades-message" style="text-align: center; color: var(--gray); margin-top: 20px;">No deleted trades.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div class="tab-content" id="calendar-tab">
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-calendar-alt"></i> Trading Calendar</h2>
+                
+                <div class="calendar-header">
+                    <button class="calendar-nav" id="prev-month">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div class="calendar-title" id="current-month">November 2025</div>
+                    <button class="calendar-nav" id="next-month">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                
+                <div class="calendar-grid" id="calendar-days">
+                    <!-- Calendar days will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPDATED: Bottom Navigation with 4 tabs -->
+    <div class="tab-navigation">
+        <button class="tab-button active" data-tab="dashboard-tab">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+        </button>
+        <button class="tab-button" data-tab="strategy-tab">
+            <i class="fas fa-chess-knight"></i>
+            <span>Strategy</span>
+        </button>
+        <button class="tab-button" data-tab="add-trade-tab">
+            <i class="fas fa-plus-circle"></i>
+            <span>Add a Trade</span>
+        </button>
+        <button class="tab-button" data-tab="calendar-tab">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Calendar</span>
+        </button>
+    </div>
+</div>
+
+<!-- Day Details Modal -->
+<div id="day-details-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h3 class="modal-title" id="modal-date-title">Trades for November 20, 2025</h3>
+        <div class="day-trades-list" id="day-trades-list">
+            <!-- Day trades will be populated here -->
+        </div>
+        <div id="no-trades-for-day" style="text-align: center; padding: 20px; color: var(--gray);">
+            No trades for this day
+        </div>
+        <button class="action-button" onclick="openAddTradeForSelectedDay()" style="margin-top: 15px;">
+            <i class="fas fa-plus-circle"></i> Add Trade to This Day
+        </button>
+    </div>
+</div>
+
+<!-- Scroll to top button -->
+<div class="scroll-indicator" id="scrollToTop">
+    <i class="fas fa-arrow-up"></i>
+</div>
+
+<script>
+    // Combined JavaScript from both codes
+    
+    // Futures contracts data organized by Asset Class - MATCHING THE IMAGE EXACTLY
+    const CONTRACTS_DATA = {
+        'Equity Index Futures': [
+            'ESH4 - E-mini S&P 50C',
+            'NQH4 - E-mini Nasdaq-100',
+            'YMH4 - E-mini Dow Jones',
+            'RTYH4 - E-mini Russell 2000'
+        ],
+        'Energy Futures': [
+            'CLJ4 - Crude Oil',
+            'NGJ4 - Natural Gas'
+        ],
+        'Metals Futures': [
+            'GCJ4 - Gold',
+            'SIJ4 - Silver',
+            'HGJ4 - Copper'
+        ],
+        'Cryptocurrency Futures': [
+            'BTC - Bitcoin',
+            'ETH - Ethereum'
+        ],
+        'Currency/FX Futures': [
+            '6EM4 - Euro FX',
+            '6BM4 - British Pound',
+            '6JM4 - Japanese Yen'
+        ],
+        'Agricultural Futures': [
+            'ZCK4 - Corn',
+            'ZSK4 - Soybeans',
+            'ZWK4 - Wheat'
+        ],
+        'Interest Rate Futures': [
+            'ZNM4 - 10-Year T-Note',
+            'ZBM4 - 30-Year T-Bond'
+        ]
+    };
+
+    // Calendar functionality
+    let currentDate = new Date(2025, 10, 20); // Set to November 2025
+    let selectedDayForTrade = null;
+    let tradeToDelete = null;
+    let selectedTradeId = null; // Track the selected trade for delete button
+
+    // Dashboard data
+    const dashboardData = {
+        // Account Summary Stats
+        accountStats: {
+            daily: {
+                accountBalance: '$8,500.00',
+                riskPerTrade: '$36.00',
+                winRate: '50.0%',
+                riskReward: '1:3'
+            },
+            weekly: {
+                accountBalance: '$8,750.00',
+                riskPerTrade: '$38.00',
+                winRate: '52.0%',
+                riskReward: '1:3.2'
+            },
+            monthly: {
+                accountBalance: '$8,500.00',
+                riskPerTrade: '$36.00',
+                winRate: '50.0%',
+                riskReward: '1:3'
+            },
+            yearly: {
+                accountBalance: '$9,200.00',
+                riskPerTrade: '$40.00',
+                winRate: '54.0%',
+                riskReward: '1:3.5'
+            },
+            all: {
+                accountBalance: '$9,500.00',
+                riskPerTrade: '$42.00',
+                winRate: '55.0%',
+                riskReward: '1:3.8'
+            }
+        },
+        
+        // Account Balance Chart
+        balanceChart: {
+            daily: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                data: [8200, 8350, 8100, 8450, 8500, 8600, 8500],
+                totalReturn: '+70%',
+                startingBalance: '$5,000.00',
+                monthlyGrowth: '+5.8%',
+                bestMonth: 'October (+12.4%)'
+            },
+            weekly: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                data: [8000, 8200, 8400, 8500],
+                totalReturn: '+65%',
+                startingBalance: '$5,200.00',
+                monthlyGrowth: '+5.5%',
+                bestMonth: 'Week 3 (+10.2%)'
+            },
+            monthly: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                data: [5000, 5200, 4800, 5100, 5800, 6200, 6500, 7000, 7500, 7800, 8100, 8500],
+                totalReturn: '+70%',
+                startingBalance: '$5,000.00',
+                monthlyGrowth: '+5.8%',
+                bestMonth: 'October (+12.4%)'
+            },
+            yearly: {
+                labels: ['2020', '2021', '2022', '2023', '2024'],
+                data: [3000, 4500, 6000, 7500, 8500],
+                totalReturn: '+183%',
+                startingBalance: '$3,000.00',
+                monthlyGrowth: '+15.2%',
+                bestMonth: '2024 (+70%)'
+            },
+            all: {
+                labels: ['2018', '2019', '2020', '2021', '2022', '2023', '2024'],
+                data: [2500, 2800, 3000, 4500, 6000, 7500, 8500],
+                totalReturn: '+240%',
+                startingBalance: '$2,500.00',
+                monthlyGrowth: '+4.2%',
+                bestMonth: '2024 (+70%)'
+            }
+        },
+        
+        // Performance by Symbol
+        symbolChart: {
+            daily: {
+                labels: ['ADBE', 'AAPL', 'VEEV', 'COST', 'CRM', 'QQQ'],
+                data: [80, 60, 70, 50, 65, 55],
+                winRate: '71%',
+                avgRR: '1:3.2',
+                correlation: '0.42',
+                volatility: '87%'
+            },
+            weekly: {
+                labels: ['ADBE', 'AAPL', 'VEEV', 'COST', 'CRM', 'QQQ'],
+                data: [75, 65, 72, 55, 68, 60],
+                winRate: '68%',
+                avgRR: '1:3.0',
+                correlation: '0.38',
+                volatility: '82%'
+            },
+            monthly: {
+                labels: ['ADBE', 'AAPL', 'VEEV', 'COST', 'CRM', 'QQQ'],
+                data: [82, 70, 78, 62, 74, 65],
+                winRate: '74%',
+                avgRR: '1:3.4',
+                correlation: '0.45',
+                volatility: '89%'
+            },
+            yearly: {
+                labels: ['ADBE', 'AAPL', 'VEEV', 'COST', 'CRM', 'QQQ'],
+                data: [85, 75, 80, 68, 78, 70],
+                winRate: '76%',
+                avgRR: '1:3.6',
+                correlation: '0.48',
+                volatility: '91%'
+            },
+            all: {
+                labels: ['ADBE', 'AAPL', 'VEEV', 'COST', 'CRM', 'QQQ'],
+                data: [88, 78, 82, 70, 80, 72],
+                winRate: '78%',
+                avgRR: '1:3.8',
+                correlation: '0.52',
+                volatility: '93%'
+            }
+        },
+        
+        // Trade Duration Analysis
+        durationChart: {
+            daily: {
+                labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'],
+                data: [15, 20, 18, 22, 16, 19, 17, 21, 14, 23, 18, 16],
+                avg: '17.7 min',
+                max: '23 min',
+                min: '14 min',
+                optimal: '18-20 min'
+            },
+            weekly: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                data: [18, 17, 19, 16],
+                avg: '17.5 min',
+                max: '19 min',
+                min: '16 min',
+                optimal: '17-19 min'
+            },
+            monthly: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                data: [19, 18, 20, 17, 16, 15, 18, 19, 17, 16, 18, 17],
+                avg: '17.4 min',
+                max: '20 min',
+                min: '15 min',
+                optimal: '17-19 min'
+            },
+            yearly: {
+                labels: ['2020', '2021', '2022', '2023', '2024'],
+                data: [20, 19, 18, 17, 16],
+                avg: '18.0 min',
+                max: '20 min',
+                min: '16 min',
+                optimal: '17-19 min'
+            },
+            all: {
+                labels: ['2018', '2019', '2020', '2021', '2022', '2023', '2024'],
+                data: [22, 21, 20, 19, 18, 17, 16],
+                avg: '19.0 min',
+                max: '22 min',
+                min: '16 min',
+                optimal: '17-19 min'
+            }
+        }
+    };
+
+    // Initialize the calculator when the page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeCalculator();
+        setupEventListeners();
+        loadTradeHistory();
+        loadDeletedTrades();
+        calculateGoal();
+        setupCalendarNavigation();
+        generateCalendar();
+        setupModal();
+        
+        // Set today's date as default for trade log
+        const today = "2025-11-20"; // Fixed to November 20, 2025
+        document.getElementById('trade-open-date').value = today;
+        document.getElementById('trade-exit-date').value = today;
+        
+        // Set max date to today to prevent future dates
+        document.getElementById('trade-open-date').max = today;
+        document.getElementById('trade-exit-date').max = today;
+        
+        // Initialize notes character counter
+        updateNotesCounter();
+        
+        // Load sample data for current month
+        loadSampleData();
+        
+        // Initialize dashboard
+        loadDashboardData();
+        setupDashboardEventListeners();
+        setupScrollIndicator();
+        setupTimeFrameSelectors();
+    });
+
+    function initializeCalculator() {
+        // Set up dark mode toggle
+        setupDarkModeToggle();
+        
+        // Set up tab navigation
+        setupTabNavigation();
+        
+        // Populate the asset class dropdown
+        populateAssetClassSelect();
+    }
+
+    function setupEventListeners() {
+        // Add event listeners to all inputs for real-time calculation
+        const inputs = [
+            'account-capital', 
+            'risk-percentage', 
+            'goal-profit', 
+            'win-rate', 
+            'risk-reward'
+        ];
+        
+        inputs.forEach(id => {
+            document.getElementById(id).addEventListener('input', function() {
+                updateStrategy();
+                // Only calculate full goal if we have all inputs
+                if (inputs.every(inputId => document.getElementById(inputId).value)) {
+                    calculateGoal();
+                }
+            });
+        });
+        
+        // Add event listener for asset class change
+        document.getElementById('asset-class-select').addEventListener('change', function() {
+            updateSymbolSizeSelect();
+        });
+        
+        // Add event listeners for PnL calculation
+        document.getElementById('trade-entry').addEventListener('input', calculatePnL);
+        document.getElementById('trade-exit').addEventListener('input', calculatePnL);
+        document.getElementById('trade-contracts').addEventListener('input', calculatePnL);
+        document.getElementById('trade-commission').addEventListener('input', calculatePnL);
+        
+        // Add event listener for notes character counter
+        document.getElementById('trade-notes').addEventListener('input', updateNotesCounter);
+        
+        // Initialize strategy
+        updateStrategy();
+    }
+
+    // Update notes character counter
+    function updateNotesCounter() {
+        const notesTextarea = document.getElementById('trade-notes');
+        const counter = document.getElementById('notes-counter');
+        const maxLength = 100;
+        const currentLength = notesTextarea.value.length;
+        const remaining = maxLength - currentLength;
+        
+        counter.textContent = `${remaining}/${maxLength}`;
+        
+        // Update counter color based on remaining characters
+        counter.classList.remove('warning', 'error');
+        if (remaining <= 10) {
+            counter.classList.add('error');
+        } else if (remaining <= 30) {
+            counter.classList.add('warning');
+        }
+    }
+
+    // Populate asset class dropdown - MATCHING THE IMAGE EXACTLY
+    function populateAssetClassSelect() {
+        const assetClassSelect = document.getElementById('asset-class-select');
+        
+        // Clear existing options
+        assetClassSelect.innerHTML = '';
+        
+        // Add asset classes from CONTRACTS_DATA in exact order from image
+        Object.keys(CONTRACTS_DATA).forEach(assetClass => {
+            const option = document.createElement('option');
+            option.value = assetClass;
+            option.textContent = assetClass;
+            assetClassSelect.appendChild(option);
+        });
+        
+        // Set default selection to match image
+        assetClassSelect.selectedIndex = 0;
+        
+        // Update symbol/size dropdown based on default asset class
+        updateSymbolSizeSelect();
+    }
+
+    // Update symbol/size dropdown based on selected asset class - MATCHING THE IMAGE EXACTLY
+    function updateSymbolSizeSelect() {
+        const assetClass = document.getElementById('asset-class-select').value;
+        const symbolSizeSelect = document.getElementById('symbol-size-select');
+        
+        // Clear existing options
+        symbolSizeSelect.innerHTML = '';
+        
+        // Add contracts for the selected asset class in exact order from image
+        if (CONTRACTS_DATA[assetClass]) {
+            CONTRACTS_DATA[assetClass].forEach(symbol => {
+                const option = document.createElement('option');
+                option.value = symbol;
+                option.textContent = symbol;
+                symbolSizeSelect.appendChild(option);
+            });
+        }
+        
+        // Set default selection to match image
+        if (symbolSizeSelect.options.length > 0) {
+            symbolSizeSelect.selectedIndex = 0;
+        }
+    }
+
+    // Calculate PnL based on entry, exit, contracts and commission
+    function calculatePnL() {
+        const entry = parseFloat(document.getElementById('trade-entry').value) || 0;
+        const exit = parseFloat(document.getElementById('trade-exit').value) || 0;
+        const contracts = parseInt(document.getElementById('trade-contracts').value) || 0;
+        const commission = parseFloat(document.getElementById('trade-commission').value) || 0;
+        const direction = document.getElementById('trade-direction').value;
+        
+        let pnl = 0;
+        if (direction === 'Long/Buy') {
+            pnl = (exit - entry) * 20 * contracts; // Using standard contract value of $20 per point
+        } else {
+            pnl = (entry - exit) * 20 * contracts;
+        }
+        
+        // Subtract commission
+        pnl -= commission;
+        
+        // Calculate PnL percentage (assuming $1,200 account for your strategy)
+        const accountSize = 1200;
+        const pnlPercent = (pnl / accountSize) * 100;
+        
+        // Update PnL fields
+        document.getElementById('trade-pnl').value = pnl.toFixed(2);
+        document.getElementById('trade-pnl-percent').value = pnlPercent.toFixed(2);
+        
+        // Update status based on PnL
+        document.getElementById('trade-status').value = pnl >= 0 ? 'Win' : 'Loss';
+    }
+
+    function setupTabNavigation() {
+        const tabButtons = document.querySelectorAll('.tab-button');
+        
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                // Update active tab button
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Update active tab content
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.getElementById(tabId).classList.add('active');
+                
+                // Refresh trade log if we're switching to that tab
+                if (tabId === 'add-trade-tab') {
+                    loadTradeHistory();
+                    loadDeletedTrades();
+                }
+                
+                // Refresh dashboard charts if switching to dashboard
+                if (tabId === 'dashboard-tab') {
+                    setTimeout(() => {
+                        updateAllDashboardCharts('daily');
+                    }, 100);
+                }
+            });
+        });
+    }
+
+    function setupDarkModeToggle() {
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const icon = darkModeToggle.querySelector('i');
+        
+        darkModeToggle.addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+            
+            // Save preference to localStorage
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+            
+            // Update charts when dark mode changes
+            setTimeout(() => {
+                updateAllDashboardCharts('daily');
+            }, 100);
+        });
+        
+        // Check for saved dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        }
+    }
+
+    function updateStrategy() {
+        // Get input values
+        const accountCapital = parseFloat(document.getElementById('account-capital').value) || 0;
+        const riskPercentage = parseFloat(document.getElementById('risk-percentage').value) || 0;
+        const riskReward = parseFloat(document.getElementById('risk-reward').value) || 0;
+        const winRate = parseFloat(document.getElementById('win-rate').value) || 0;
+        
+        // Calculate risk per trade
+        const riskPerTrade = accountCapital * (riskPercentage / 100);
+        document.getElementById('risk-per-trade').textContent = `$${riskPerTrade.toFixed(2)}`;
+        
+        // Calculate reward per trade
+        const rewardPerTrade = riskPerTrade * riskReward;
+        document.getElementById('reward-per-trade').textContent = `$${rewardPerTrade.toFixed(2)}`;
+        
+        // Calculate expected value per trade
+        const winProbability = winRate / 100;
+        const lossProbability = 1 - winProbability;
+        const expectedValue = (winProbability * rewardPerTrade) - (lossProbability * riskPerTrade);
+        document.getElementById('expected-value').textContent = `$${expectedValue.toFixed(2)}`;
+    }
+
+    function calculateGoal() {
+        // Get input values
+        const accountCapital = parseFloat(document.getElementById('account-capital').value) || 0;
+        const riskPercentage = parseFloat(document.getElementById('risk-percentage').value) || 0;
+        const goalProfit = parseFloat(document.getElementById('goal-profit').value) || 0;
+        const winRate = parseFloat(document.getElementById('win-rate').value) || 0;
+        const riskReward = parseFloat(document.getElementById('risk-reward').value) || 0;
+        
+        // Calculate risk per trade
+        const riskPerTrade = accountCapital * (riskPercentage / 100);
+        
+        // Calculate reward per trade
+        const rewardPerTrade = riskPerTrade * riskReward;
+        
+        // Calculate expected value per trade
+        const winProbability = winRate / 100;
+        const lossProbability = 1 - winProbability;
+        const expectedValue = (winProbability * rewardPerTrade) - (lossProbability * riskPerTrade);
+        
+        // Calculate number of trades needed to reach goal
+        let tradesNeeded = 0;
+        if (expectedValue > 0) {
+            tradesNeeded = Math.ceil(goalProfit / expectedValue);
+        } else {
+            tradesNeeded = 999; // If expected value is negative, goal is unrealistic
+        }
+        
+        // Calculate winning and losing trades
+        const winningTrades = Math.ceil(tradesNeeded * winProbability);
+        const losingTrades = tradesNeeded - winningTrades;
+        
+        // Calculate total risk capital
+        const totalRisk = losingTrades * riskPerTrade;
+        
+        // Calculate account after reaching goal
+        const accountAfterGoal = accountCapital + goalProfit;
+        
+        // Estimate time (assuming 8 trades per day for your strategy)
+        const timeDays = Math.ceil(tradesNeeded / 8);
+        const dailyProfit = goalProfit / timeDays;
+        
+        // Update UI with results
+        document.getElementById('trades-needed').textContent = tradesNeeded;
+        document.getElementById('winning-trades').textContent = winningTrades;
+        document.getElementById('losing-trades').textContent = losingTrades;
+        document.getElementById('time-days').textContent = timeDays;
+        document.getElementById('total-risk').textContent = `$${totalRisk.toFixed(2)}`;
+        document.getElementById('account-after-goal').textContent = `$${accountAfterGoal.toFixed(2)}`;
+        document.getElementById('daily-profit').textContent = `$${dailyProfit.toFixed(2)}`;
+        
+        // Update progress bar
+        const progressPercent = Math.min(100, (accountCapital / (accountCapital + goalProfit)) * 100);
+        document.getElementById('progress-percent').textContent = `${progressPercent.toFixed(1)}%`;
+        document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+    }
+
+    // NEW: Show trade preview function
+    function showTradePreview(trade) {
+        // Remove any existing preview
+        const existingPreview = document.querySelector('.trade-preview');
+        if (existingPreview) {
+            existingPreview.remove();
+        }
+        
+        // Create preview element
+        const preview = document.createElement('div');
+        preview.className = 'trade-preview';
+        
+        // Format the PnL with proper sign
+        const pnlFormatted = trade.pnl >= 0 ? `+$${Math.abs(trade.pnl).toFixed(2)}` : `-$${Math.abs(trade.pnl).toFixed(2)}`;
+        
+        // Create preview content
+        preview.innerHTML = `
+            <div class="trade-preview-title">Trade Preview</div>
+            <div class="trade-preview-content">
+                <div class="trade-preview-item">
+                    <div class="trade-preview-label">Symbol</div>
+                    <div class="trade-preview-value">${trade.symbolSize.split(' - ')[0]}</div>
+                </div>
+                <div class="trade-preview-item">
+                    <div class="trade-preview-label">Direction</div>
+                    <div class="trade-preview-value">${trade.direction}</div>
+                </div>
+                <div class="trade-preview-item">
+                    <div class="trade-preview-label">Contracts</div>
+                    <div class="trade-preview-value">${trade.contracts}</div>
+                </div>
+                <div class="trade-preview-item">
+                    <div class="trade-preview-label">Status</div>
+                    <div class="trade-preview-value">${trade.status}</div>
+                </div>
+            </div>
+            <div class="trade-preview-pnl ${trade.pnl >= 0 ? 'positive' : 'negative'}">${pnlFormatted}</div>
+            <div class="trade-preview-success">Trade successfully saved!</div>
+            <div style="font-size: 14px; color: var(--gray); margin-top: 10px;">This preview will disappear shortly</div>
+        `;
+        
+        // Add to the body
+        document.body.appendChild(preview);
+        
+        // Remove preview after animation completes
+        setTimeout(() => {
+            if (preview.parentNode) {
+                preview.parentNode.removeChild(preview);
+            }
+        }, 3000);
+    }
+
+    function logTrade() {
+        // Get trade data from form
+        const assetClass = document.getElementById('asset-class-select').value;
+        const symbolSize = document.getElementById('symbol-size-select').value;
+        const openDate = document.getElementById('trade-open-date').value;
+        const exitDate = document.getElementById('trade-exit-date').value;
+        const entry = parseFloat(document.getElementById('trade-entry').value);
+        const exit = parseFloat(document.getElementById('trade-exit').value);
+        const direction = document.getElementById('trade-direction').value;
+        const strategy = document.getElementById('trade-strategy').value;
+        const timeFrame = document.getElementById('time-frame').value;
+        const stopLoss = parseFloat(document.getElementById('trade-stop-loss').value);
+        const status = document.getElementById('trade-status').value;
+        const rr = document.getElementById('trade-rr').value;
+        const contracts = parseInt(document.getElementById('trade-contracts').value);
+        const commission = parseFloat(document.getElementById('trade-commission').value);
+        const pnl = parseFloat(document.getElementById('trade-pnl').value);
+        const pnlPercent = parseFloat(document.getElementById('trade-pnl-percent').value);
+        const notes = document.getElementById('trade-notes').value;
+        
+        // Create trade object
+        const trade = {
+            id: Date.now(),
+            assetClass,
+            symbolSize,
+            openDate,
+            exitDate,
+            entry,
+            exit,
+            direction,
+            strategy,
+            timeFrame,
+            stopLoss,
+            status,
+            rr,
+            contracts,
+            commission,
+            pnl,
+            pnlPercent,
+            notes,
+            timestamp: new Date().toISOString()
+        };
+        
+        // Show trade preview
+        showTradePreview(trade);
+        
+        // Save to localStorage
+        let trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        trades.push(trade);
+        localStorage.setItem('futuresTrades', JSON.stringify(trades));
+        
+        // Refresh trade list and calendar
+        loadTradeHistory();
+        generateCalendar();
+        
+        // Clear form notes
+        document.getElementById('trade-notes').value = '';
+        updateNotesCounter();
+        
+        // Update dashboard with new data
+        updateDashboardStats();
+    }
+
+    function loadTradeHistory() {
+        const tradeList = document.getElementById('trade-history-list');
+        const noTradesMessage = document.getElementById('no-trades-message');
+        
+        // Get trades from localStorage
+        const trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        
+        // Clear existing list
+        tradeList.innerHTML = '';
+        
+        if (trades.length === 0) {
+            noTradesMessage.style.display = 'block';
+            return;
+        }
+        
+        noTradesMessage.style.display = 'none';
+        
+        // Add trades to list (most recent first)
+        trades.reverse().forEach((trade, index) => {
+            const listItem = document.createElement('li');
+            listItem.className = 'trade-item';
+            listItem.dataset.tradeId = trade.id;
+            
+            const tradeType = document.createElement('div');
+            tradeType.className = `trade-type ${trade.status === 'Win' ? 'Win' : 'Loss'}`;
+            tradeType.textContent = trade.status === 'Win' ? 'W' : 'L';
+            
+            const tradeDetails = document.createElement('div');
+            tradeDetails.className = 'trade-details';
+            
+            const tradeAmount = document.createElement('div');
+            tradeAmount.className = 'trade-amount';
+            tradeAmount.textContent = `$${Math.abs(trade.pnl).toFixed(2)} ${trade.pnl >= 0 ? 'Profit' : 'Loss'}`;
+            tradeAmount.classList.add(trade.pnl >= 0 ? 'positive' : 'negative');
+            
+            const tradeInfo = document.createElement('div');
+            tradeInfo.className = 'trade-info';
+            tradeInfo.textContent = `${trade.symbolSize} ${trade.direction} • ${trade.timeFrame} • ${trade.strategy} • ${trade.openDate}`;
+            
+            tradeDetails.appendChild(tradeAmount);
+            tradeDetails.appendChild(tradeInfo);
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'action-btn delete';
+            deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            deleteBtn.addEventListener('click', function(e) {
+                e.stopPropagation(); // Prevent triggering the trade selection
+                deleteTrade(trades.length - 1 - index); // Reverse index since we reversed the array
+            });
+            
+            listItem.appendChild(tradeType);
+            listItem.appendChild(tradeDetails);
+            listItem.appendChild(deleteBtn);
+            
+            // Add click event to select trade and show delete button
+            listItem.addEventListener('click', function() {
+                // Deselect all other trades
+                document.querySelectorAll('.trade-item').forEach(item => {
+                    item.classList.remove('selected');
+                    const btn = item.querySelector('.action-btn');
+                    if (btn) btn.style.display = 'none';
+                });
+                
+                // Select this trade
+                this.classList.add('selected');
+                deleteBtn.style.display = 'block';
+                selectedTradeId = trade.id;
+            });
+            
+            tradeList.appendChild(listItem);
+        });
+    }
+
+    function loadDeletedTrades() {
+        const deletedTradesList = document.getElementById('deleted-trades-list');
+        const noDeletedTradesMessage = document.getElementById('no-deleted-trades-message');
+        
+        // Get deleted trades from localStorage
+        const deletedTrades = JSON.parse(localStorage.getItem('deletedFuturesTrades')) || [];
+        
+        // Clear existing list
+        deletedTradesList.innerHTML = '';
+        
+        if (deletedTrades.length === 0) {
+            noDeletedTradesMessage.style.display = 'block';
+            return;
+        }
+        
+        noDeletedTradesMessage.style.display = 'none';
+        
+        // Add deleted trades to list (most recent first)
+        deletedTrades.reverse().forEach((trade, index) => {
+            const listItem = document.createElement('div');
+            listItem.className = 'trade-item';
+            
+            const tradeType = document.createElement('div');
+            tradeType.className = `trade-type ${trade.status === 'Win' ? 'Win' : 'Loss'}`;
+            tradeType.textContent = trade.status === 'Win' ? 'W' : 'L';
+            
+            const tradeDetails = document.createElement('div');
+            tradeDetails.className = 'trade-details';
+            
+            const tradeAmount = document.createElement('div');
+            tradeAmount.className = 'trade-amount';
+            tradeAmount.textContent = `$${Math.abs(trade.pnl).toFixed(2)} ${trade.pnl >= 0 ? 'Profit' : 'Loss'}`;
+            tradeAmount.classList.add(trade.pnl >= 0 ? 'positive' : 'negative');
+            
+            const tradeInfo = document.createElement('div');
+            tradeInfo.className = 'trade-info';
+            tradeInfo.textContent = `${trade.symbolSize} ${trade.direction} • ${trade.timeFrame} • ${trade.strategy} • ${trade.openDate}`;
+            
+            tradeDetails.appendChild(tradeAmount);
+            tradeDetails.appendChild(tradeInfo);
+            
+            const restoreBtn = document.createElement('button');
+            restoreBtn.className = 'action-btn restore';
+            restoreBtn.innerHTML = '<i class="fas fa-undo"></i>';
+            restoreBtn.addEventListener('click', function() {
+                restoreTrade(deletedTrades.length - 1 - index); // Reverse index since we reversed the array
+            });
+            
+            listItem.appendChild(tradeType);
+            listItem.appendChild(tradeDetails);
+            listItem.appendChild(restoreBtn);
+            
+            deletedTradesList.appendChild(listItem);
+        });
+    }
+
+    function deleteTrade(index) {
+        // Get trades from localStorage
+        let trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        let deletedTrades = JSON.parse(localStorage.getItem('deletedFuturesTrades')) || [];
+        
+        // Get the trade to be deleted
+        const tradeToDelete = trades[index];
+        
+        // Remove trade from active trades and add to deleted trades
+        trades.splice(index, 1);
+        deletedTrades.push(tradeToDelete);
+        
+        // Save updated trades
+        localStorage.setItem('futuresTrades', JSON.stringify(trades));
+        localStorage.setItem('deletedFuturesTrades', JSON.stringify(deletedTrades));
+        
+        // Update display
+        loadTradeHistory();
+        loadDeletedTrades();
+        generateCalendar();
+        
+        // Update dashboard with new data
+        updateDashboardStats();
+    }
+
+    function restoreTrade(index) {
+        // Get trades from localStorage
+        let trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        let deletedTrades = JSON.parse(localStorage.getItem('deletedFuturesTrades')) || [];
+        
+        // Get the trade to be restored
+        const tradeToRestore = deletedTrades[index];
+        
+        // Remove trade from deleted trades and add back to active trades
+        deletedTrades.splice(index, 1);
+        trades.push(tradeToRestore);
+        
+        // Save updated trades
+        localStorage.setItem('futuresTrades', JSON.stringify(trades));
+        localStorage.setItem('deletedFuturesTrades', JSON.stringify(deletedTrades));
+        
+        // Update display
+        loadTradeHistory();
+        loadDeletedTrades();
+        generateCalendar();
+        
+        // Update dashboard with new data
+        updateDashboardStats();
+    }
+
+    // PDF Generation Functions
+    function previewPDF() {
+        // Use browser's print functionality for preview
+        window.print();
+    }
+
+    function downloadPDF() {
+        // Create a new jsPDF instance
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        // Get trades from localStorage
+        const trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        
+        // Add title
+        doc.setFontSize(20);
+        doc.text('Trading Journal Report', 20, 20);
+        
+        // Add date
+        doc.setFontSize(12);
+        doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, 30);
+        
+        // Calculate performance metrics
+        const totalTrades = trades.length;
+        const winningTrades = trades.filter(trade => trade.status === 'Win').length;
+        const losingTrades = trades.filter(trade => trade.status === 'Loss').length;
+        const winRate = totalTrades > 0 ? (winningTrades / totalTrades) * 100 : 0;
+        const totalPnl = trades.reduce((sum, trade) => sum + trade.pnl, 0);
+        
+        // Add performance summary
+        doc.setFontSize(16);
+        doc.text('Performance Summary', 20, 50);
+        
+        doc.setFontSize(12);
+        doc.text(`Total Trades: ${totalTrades}`, 20, 65);
+        doc.text(`Winning Trades: ${winningTrades}`, 20, 75);
+        doc.text(`Losing Trades: ${losingTrades}`, 20, 85);
+        doc.text(`Win Rate: ${winRate.toFixed(1)}%`, 20, 95);
+        doc.text(`Total P&L: $${totalPnl.toFixed(2)}`, 20, 105);
+        
+        // Add trade details table
+        if (trades.length > 0) {
+            doc.setFontSize(16);
+            doc.text('Trade Details', 20, 125);
+            
+            // Table headers
+            doc.setFontSize(10);
+            doc.text('Symbol', 20, 140);
+            doc.text('Date', 50, 140);
+            doc.text('Direction', 80, 140);
+            doc.text('Strategy', 110, 140);
+            doc.text('P&L', 150, 140);
+            
+            // Table rows
+            let yPos = 150;
+            trades.forEach((trade, index) => {
+                if (yPos > 270) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                
+                doc.text(trade.symbolSize, 20, yPos);
+                doc.text(trade.openDate, 50, yPos);
+                doc.text(trade.direction, 80, yPos);
+                doc.text(trade.strategy, 110, yPos);
+                doc.text(`$${trade.pnl.toFixed(2)}`, 150, yPos);
+                
+                yPos += 10;
+            });
+        }
+        
+        // Save the PDF
+        doc.save('trading-journal-report.pdf');
+    }
+
+    // Calendar functionality
+    function setupCalendarNavigation() {
+        document.getElementById('prev-month').addEventListener('click', function() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            generateCalendar();
+        });
+        
+        document.getElementById('next-month').addEventListener('click', function() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            generateCalendar();
+        });
+    }
+    
+    function generateCalendar() {
+        const calendarDays = document.getElementById('calendar-days');
+        const currentMonthElement = document.getElementById('current-month');
+        
+        // Clear existing calendar
+        calendarDays.innerHTML = '';
+        
+        // Set current month title
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+        currentMonthElement.textContent = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+        
+        // Get first day of month and number of days
+        const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+        const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+        const daysInMonth = lastDay.getDate();
+        
+        // Get day of week for first day (0 = Sunday, 6 = Saturday)
+        let startingDay = firstDay.getDay();
+        
+        // Add day headers
+        const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        dayNames.forEach(day => {
+            const dayHeader = document.createElement('div');
+            dayHeader.className = 'calendar-day-header';
+            dayHeader.textContent = day;
+            calendarDays.appendChild(dayHeader);
+        });
+        
+        // Add empty cells for days before the first day of the month
+        // Adjust starting day to match Monday as first day of week
+        let adjustedStartingDay = (startingDay + 6) % 7;
+        for (let i = 0; i < adjustedStartingDay; i++) {
+            const emptyDay = document.createElement('div');
+            emptyDay.className = 'calendar-day other-month';
+            
+            // Calculate the day number for previous month
+            const prevMonthLastDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 0).getDate();
+            const dayNumber = prevMonthLastDay - adjustedStartingDay + i + 1;
+            
+            const dayNumElement = document.createElement('div');
+            dayNumElement.className = 'day-number';
+            dayNumElement.textContent = dayNumber;
+            emptyDay.appendChild(dayNumElement);
+            
+            calendarDays.appendChild(emptyDay);
+        }
+        
+        // Add days of the month
+        const today = new Date(2025, 10, 20); // November 20, 2025
+        const trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dayElement = document.createElement('div');
+            dayElement.className = 'calendar-day';
+            
+            // Check if this is today
+            if (today.getDate() === day && 
+                today.getMonth() === currentDate.getMonth() && 
+                today.getFullYear() === currentDate.getFullYear()) {
+                dayElement.classList.add('active');
+            }
+            
+            const dayNumber = document.createElement('div');
+            dayNumber.className = 'day-number';
+            dayNumber.textContent = day;
+            dayElement.appendChild(dayNumber);
+            
+            // Calculate PnL for this day
+            const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const dayTrades = trades.filter(trade => trade.openDate === dateStr);
+            const dayPnL = dayTrades.reduce((sum, trade) => sum + parseFloat(trade.pnl), 0);
+            
+            // Add PnL if there are trades
+            if (dayTrades.length > 0) {
+                const pnlElement = document.createElement('div');
+                pnlElement.className = `day-pnl ${dayPnL >= 0 ? 'positive' : 'negative'}`;
+                pnlElement.textContent = dayPnL >= 0 ? `$${dayPnL.toFixed(2)}` : `-$${Math.abs(dayPnL).toFixed(2)}`;
+                dayElement.appendChild(pnlElement);
+                
+                // Add trade count
+                const tradeCount = document.createElement('div');
+                tradeCount.className = 'day-trade-count';
+                tradeCount.textContent = `${dayTrades.length} trade${dayTrades.length !== 1 ? 's' : ''}`;
+                dayElement.appendChild(tradeCount);
+                
+                // IMPROVED: Add trade indicators for wins and losses
+                if (dayTrades.length > 0) {
+                    const tradeIndicators = document.createElement('div');
+                    tradeIndicators.className = 'day-trade-indicators';
+                    
+                    dayTrades.forEach(trade => {
+                        const indicator = document.createElement('div');
+                        indicator.className = `trade-indicator ${trade.status === 'Win' ? 'win' : 'loss'}`;
+                        tradeIndicators.appendChild(indicator);
+                    });
+                    
+                    dayElement.appendChild(tradeIndicators);
+                }
+                
+                dayElement.classList.add('has-trades');
+            }
+            
+            // Add click event to view trades for this day
+            dayElement.addEventListener('click', function() {
+                viewDayTrades(dateStr, day);
+            });
+            
+            calendarDays.appendChild(dayElement);
+        }
+        
+        // Add empty cells for days after the last day of the month
+        const totalCells = 42; // 6 rows x 7 days
+        const filledCells = adjustedStartingDay + daysInMonth;
+        const remainingCells = totalCells - filledCells;
+        
+        for (let i = 0; i < remainingCells; i++) {
+            const emptyDay = document.createElement('div');
+            emptyDay.className = 'calendar-day other-month';
+            
+            const dayNumElement = document.createElement('div');
+            dayNumElement.className = 'day-number';
+            dayNumElement.textContent = i + 1;
+            emptyDay.appendChild(dayNumElement);
+            
+            calendarDays.appendChild(emptyDay);
+        }
+    }
+    
+    function viewDayTrades(dateStr, day) {
+        const modal = document.getElementById('day-details-modal');
+        const modalTitle = document.getElementById('modal-date-title');
+        const tradesList = document.getElementById('day-trades-list');
+        const noTradesMsg = document.getElementById('no-trades-for-day');
+        
+        // Store the selected day for adding trades
+        selectedDayForTrade = dateStr;
+        
+        // Format date for display - FIXED: Use the actual day passed to the function
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+        const displayDate = `${monthNames[currentDate.getMonth()]} ${day}, ${currentDate.getFullYear()}`;
+        
+        modalTitle.textContent = `Trades for ${displayDate}`;
+        
+        // Get trades for this day
+        const trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        const dayTrades = trades.filter(trade => trade.openDate === dateStr);
+        
+        // Clear existing list
+        tradesList.innerHTML = '';
+        
+        if (dayTrades.length === 0) {
+            noTradesMsg.style.display = 'block';
+            tradesList.style.display = 'none';
+        } else {
+            noTradesMsg.style.display = 'none';
+            tradesList.style.display = 'block';
+            
+            // Add trades to list
+            dayTrades.forEach(trade => {
+                const tradeItem = document.createElement('div');
+                tradeItem.className = 'trade-item';
+                
+                const tradeType = document.createElement('div');
+                tradeType.className = `trade-type ${trade.pnl >= 0 ? 'Win' : 'Loss'}`;
+                tradeType.textContent = trade.pnl >= 0 ? 'W' : 'L';
+                
+                const tradeDetails = document.createElement('div');
+                tradeDetails.className = 'trade-details';
+                
+                const tradeAmount = document.createElement('div');
+                tradeAmount.className = 'trade-amount';
+                tradeAmount.textContent = `$${Math.abs(trade.pnl).toFixed(2)} ${trade.pnl >= 0 ? 'Profit' : 'Loss'}`;
+                tradeAmount.classList.add(trade.pnl >= 0 ? 'positive' : 'negative');
+                
+                const tradeInfo = document.createElement('div');
+                tradeInfo.className = 'trade-info';
+                tradeInfo.textContent = `${trade.symbolSize} ${trade.direction} • ${trade.contracts} contracts`;
+                
+                tradeDetails.appendChild(tradeAmount);
+                tradeDetails.appendChild(tradeInfo);
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'action-btn delete';
+                deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                deleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    showDeleteConfirmation(trade.id);
+                });
+                
+                tradeItem.appendChild(tradeType);
+                tradeItem.appendChild(tradeDetails);
+                tradeItem.appendChild(deleteBtn);
+                
+                tradesList.appendChild(tradeItem);
+            });
+        }
+        
+        // Show the modal
+        modal.style.display = 'flex';
+    }
+    
+    function openAddTradeForSelectedDay() {
+        if (selectedDayForTrade) {
+            document.getElementById('trade-open-date').value = selectedDayForTrade;
+            document.getElementById('trade-exit-date').value = selectedDayForTrade;
+            document.querySelector('.tab-button[data-tab="add-trade-tab"]').click();
+            document.getElementById('day-details-modal').style.display = 'none';
+        }
+    }
+    
+    function setupModal() {
+        const modal = document.getElementById('day-details-modal');
+        const closeBtn = document.querySelector('.close-modal');
+        
+        // Close modal when clicking the X
+        closeBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    }
+    
+    function showDeleteConfirmation(id) {
+        // Remove any existing confirmation dialog
+        const existingDialog = document.querySelector('.confirmation-dialog');
+        if (existingDialog) {
+            existingDialog.remove();
+        }
+        
+        // Create confirmation dialog
+        const dialog = document.createElement('div');
+        dialog.className = 'confirmation-dialog';
+        dialog.innerHTML = `
+            <div class="confirmation-title">Confirm Deletion</div>
+            <div class="confirmation-message">Are you sure you want to delete this trade? This action cannot be undone.</div>
+            <div class="confirmation-buttons">
+                <button class="confirmation-button cancel-delete">Cancel</button>
+                <button class="confirmation-button confirm-delete">Delete</button>
+            </div>
+        `;
+        
+        // Add event listeners
+        dialog.querySelector('.cancel-delete').addEventListener('click', function() {
+            dialog.remove();
+        });
+        
+        dialog.querySelector('.confirm-delete').addEventListener('click', function() {
+            deleteTradeById(id);
+            dialog.remove();
+        });
+        
+        // Add to the body
+        document.body.appendChild(dialog);
+        
+        // Close dialog when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target === dialog) {
+                dialog.remove();
+            }
+        });
+    }
+    
+    function deleteTradeById(id) {
+        // Get trades from localStorage
+        let trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        let deletedTrades = JSON.parse(localStorage.getItem('deletedFuturesTrades')) || [];
+        
+        // Find index of trade with given id
+        const index = trades.findIndex(trade => trade.id === id);
+        
+        if (index !== -1) {
+            // Get the trade to be deleted
+            const tradeToDelete = trades[index];
+            
+            // Remove trade from active trades and add to deleted trades
+            trades.splice(index, 1);
+            deletedTrades.push(tradeToDelete);
+            
+            // Save updated trades
+            localStorage.setItem('futuresTrades', JSON.stringify(trades));
+            localStorage.setItem('deletedFuturesTrades', JSON.stringify(deletedTrades));
+            
+            // UPDATE: Check if we're in the modal context and if there are still trades for the selected day
+            const modal = document.getElementById('day-details-modal');
+            if (modal.style.display === 'flex' && selectedDayForTrade) {
+                // Get remaining trades for the selected day
+                const remainingTrades = trades.filter(trade => trade.openDate === selectedDayForTrade);
+                
+                if (remainingTrades.length > 0) {
+                    // If there are still trades, refresh the modal content but keep it open
+                    // Extract day from selectedDayForTrade
+                    const day = parseInt(selectedDayForTrade.split('-')[2]);
+                    viewDayTrades(selectedDayForTrade, day);
+                } else {
+                    // If no trades left, close the modal
+                    modal.style.display = 'none';
+                }
+            }
+            
+            // Update display
+            loadTradeHistory();
+            loadDeletedTrades();
+            generateCalendar();
+            
+            // Update dashboard with new data
+            updateDashboardStats();
+        }
+    }
+    
+    // Load sample data for current month instead of February 2023
+    function loadSampleData() {
+        // Check if we already have data
+        if (localStorage.getItem('futuresTrades')) return;
+        
+        const today = new Date(2025, 10, 20); // November 20, 2025
+        const currentYear = today.getFullYear();
+        const currentMonth = today.getMonth();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        
+        const sampleTrades = [];
+        
+        // Create sample data for a few random days in the current month
+        const sampleDays = [1, 3, 5, 8, 10, 15, 18, 20, 22, 25]; // Some random days including Nov 20
+        
+        sampleDays.forEach(day => {
+            if (day <= daysInMonth) {
+                // Create 1-3 sample trades for each sample day
+                const numTrades = Math.floor(Math.random() * 3) + 1;
+                let dayPnL = 0;
+                
+                for (let i = 0; i < numTrades; i++) {
+                    // Random PnL between -200 and 300
+                    const pnl = (Math.random() * 500) - 200;
+                    dayPnL += pnl;
+                    
+                    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    
+                    sampleTrades.push({
+                        id: Date.now() + i + day * 1000,
+                        assetClass: 'Equity Index Futures',
+                        symbolSize: 'ESH4 - E-mini S&P 50C',
+                        openDate: dateStr,
+                        exitDate: dateStr,
+                        entry: 19000,
+                        exit: 19000 + (pnl / 20),
+                        direction: pnl >= 0 ? 'Long/Buy' : 'Short/Sell',
+                        strategy: 'Up Trend/L.B',
+                        timeFrame: '1 Hr',
+                        stopLoss: 18975,
+                        status: pnl >= 0 ? 'Win' : 'Loss',
+                        rr: '1:3',
+                        contracts: 1,
+                        commission: 2.50,
+                        pnl: pnl,
+                        pnlPercent: (pnl / 1200) * 100,
+                        notes: 'Sample trade data',
+                        timestamp: new Date(dateStr).toISOString()
+                    });
+                }
+            }
+        });
+        
+        localStorage.setItem('futuresTrades', JSON.stringify(sampleTrades));
+        generateCalendar();
+    }
+
+    // DASHBOARD FUNCTIONS
+    function setupDashboardEventListeners() {
+        // Refresh dashboard button
+        const refreshBtn = document.getElementById('refreshDashboard');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', function() {
+                loadDashboardData();
+            });
+        }
+    }
+
+    function setupTimeFrameSelectors() {
+        // Add event listeners to all time frame buttons
+        document.querySelectorAll('.time-frame-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const chartId = this.getAttribute('data-chart');
+                const timeframe = this.getAttribute('data-timeframe');
+                
+                // Update active state
+                this.parentElement.querySelectorAll('.time-frame-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Update the chart and data
+                updateChartTimeFrame(chartId, timeframe);
+                updateDataContainers(chartId, timeframe);
+            });
+        });
+    }
+
+    function updateChartTimeFrame(chartId, timeframe) {
+        // Get the chart instance
+        const chart = Chart.getChart(chartId);
+        if (!chart) return;
+        
+        // Update chart based on timeframe
+        switch(chartId) {
+            case 'balanceChart':
+                updateBalanceChart(chart, timeframe);
+                break;
+            case 'symbolChart':
+                updateSymbolChart(chart, timeframe);
+                break;
+            case 'durationChart':
+                updateDurationChart(chart, timeframe);
+                break;
+        }
+    }
+
+    function updateDataContainers(chartId, timeframe) {
+        // Update account stats if balance chart is changed
+        if (chartId === 'balanceChart') {
+            updateAccountStats(timeframe);
+        }
+        
+        // Update chart-specific data containers
+        const data = dashboardData[chartId][timeframe];
+        
+        switch(chartId) {
+            case 'balanceChart':
+                document.getElementById('balanceTotalReturn').textContent = data.totalReturn;
+                document.getElementById('balanceStartingBalance').textContent = data.startingBalance;
+                document.getElementById('balanceMonthlyGrowth').textContent = data.monthlyGrowth;
+                document.getElementById('balanceBestMonth').textContent = data.bestMonth;
+                break;
+            case 'symbolChart':
+                document.getElementById('symbolWinRate').textContent = data.winRate;
+                document.getElementById('symbolAvgRR').textContent = data.avgRR;
+                document.getElementById('symbolCorrelation').textContent = data.correlation;
+                document.getElementById('symbolVolatility').textContent = data.volatility;
+                break;
+            case 'durationChart':
+                document.getElementById('durationAvg').textContent = data.avg;
+                document.getElementById('durationMax').textContent = data.max;
+                document.getElementById('durationMin').textContent = data.min;
+                document.getElementById('durationOptimal').textContent = data.optimal;
+                break;
+        }
+    }
+
+    function updateAccountStats(timeframe) {
+        const data = dashboardData.accountStats[timeframe];
+        document.getElementById('accountBalance').textContent = data.accountBalance;
+        document.getElementById('riskPerTrade').textContent = data.riskPerTrade;
+        document.getElementById('winRate').textContent = data.winRate;
+        document.getElementById('riskReward').textContent = data.riskReward;
+    }
+
+    function updateBalanceChart(chart, timeframe) {
+        const data = dashboardData.balanceChart[timeframe];
+        chart.data.labels = data.labels;
+        chart.data.datasets[0].data = data.data;
+        chart.update();
+    }
+
+    function updateSymbolChart(chart, timeframe) {
+        const data = dashboardData.symbolChart[timeframe];
+        chart.data.labels = data.labels;
+        chart.data.datasets[0].data = data.data;
+        chart.update();
+    }
+
+    function updateDurationChart(chart, timeframe) {
+        const data = dashboardData.durationChart[timeframe];
+        chart.data.labels = data.labels;
+        chart.data.datasets[0].data = data.data;
+        chart.update();
+    }
+
+    function updateAllDashboardCharts(timeframe) {
+        const charts = ['balanceChart', 'symbolChart', 'durationChart'];
+        charts.forEach(chartId => {
+            const chart = Chart.getChart(chartId);
+            if (chart) {
+                updateChartTimeFrame(chartId, timeframe);
+            }
+        });
+    }
+
+    function updateDashboardStats() {
+        // Get trades from localStorage
+        const trades = JSON.parse(localStorage.getItem('futuresTrades')) || [];
+        
+        if (trades.length > 0) {
+            // Calculate actual stats from trades
+            const totalTrades = trades.length;
+            const winningTrades = trades.filter(trade => trade.status === 'Win').length;
+            const winRate = (winningTrades / totalTrades) * 100;
+            const totalPnl = trades.reduce((sum, trade) => sum + trade.pnl, 0);
+            const accountBalance = 8500 + totalPnl; // Starting balance + total PnL
+            
+            // Update dashboard stats
+            document.getElementById('accountBalance').textContent = `$${accountBalance.toFixed(2)}`;
+            document.getElementById('winRate').textContent = `${winRate.toFixed(1)}%`;
+            
+            // Update the dashboard data object
+            dashboardData.accountStats.daily.accountBalance = `$${accountBalance.toFixed(2)}`;
+            dashboardData.accountStats.daily.winRate = `${winRate.toFixed(1)}%`;
+        }
+    }
+
+    function loadDashboardData() {
+        // Create charts
+        createCharts();
+        
+        // Update stats with real data
+        updateDashboardStats();
+    }
+
+    function setupScrollIndicator() {
+        const scrollToTopBtn = document.getElementById('scrollToTop');
+        
+        // Show/hide button based on scroll position
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 300) {
+                scrollToTopBtn.style.display = 'flex';
+            } else {
+                scrollToTopBtn.style.display = 'none';
+            }
+        });
+        
+        // Scroll to top when clicked
+        scrollToTopBtn.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
+
+    function createCharts() {
+        // Set text color based on dark mode
+        const isDarkMode = document.body.classList.contains('dark-mode');
+        const textColor = isDarkMode ? '#f8f9fa' : '#212529';
+        const gridColor = isDarkMode ? '#495057' : '#e9ecef';
+        const successColor = '#4cc9f0';
+        const primaryColor = '#4361ee';
+        const secondaryColor = '#7209b7';
+        const warningColor = '#f72585';
+        const dangerColor = '#e63946';
+        
+        // Mobile-optimized font sizes
+        const mobileFontSize = window.innerWidth <= 480 ? 12 : 14;
+        const mobileTitleFontSize = window.innerWidth <= 480 ? 13 : 15;
+        const mobileLegendFontSize = window.innerWidth <= 480 ? 12 : 14;
+        
+        // Account Balance Chart
+        const balanceCtx = document.getElementById('balanceChart').getContext('2d');
+        new Chart(balanceCtx, {
+            type: 'line',
+            data: {
+                labels: dashboardData.balanceChart.daily.labels,
+                datasets: [{
+                    label: 'Account Balance',
+                    data: dashboardData.balanceChart.daily.data,
+                    borderColor: successColor,
+                    backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: gridColor
+                        },
+                        ticks: {
+                            color: textColor,
+                            font: {
+                                size: mobileFontSize
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: gridColor
+                        },
+                        ticks: {
+                            color: textColor,
+                            font: {
+                                size: mobileFontSize
+                            },
+                            callback: function(value) {
+                                return '$' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Symbol Performance Chart - Horizontal Bar
+        const symbolCtx = document.getElementById('symbolChart').getContext('2d');
+        new Chart(symbolCtx, {
+            type: 'bar',
+            data: {
+                labels: dashboardData.symbolChart.daily.labels,
+                datasets: [{
+                    label: 'Performance',
+                    data: dashboardData.symbolChart.daily.data,
+                    backgroundColor: [
+                        successColor,
+                        primaryColor,
+                        secondaryColor,
+                        warningColor,
+                        successColor,
+                        primaryColor
+                    ],
+                    borderColor: [
+                        successColor,
+                        primaryColor,
+                        secondaryColor,
+                        warningColor,
+                        successColor,
+                        primaryColor
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: gridColor
+                        },
+                        ticks: {
+                            color: textColor,
+                            font: {
+                                size: mobileFontSize
+                            },
+                            max: 100,
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: gridColor
+                        },
+                        ticks: {
+                            color: textColor,
+                            font: {
+                                size: mobileFontSize
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Trade Duration Analysis Chart - Horizontal Bar
+        const durationCtx = document.getElementById('durationChart').getContext('2d');
+        new Chart(durationCtx, {
+            type: 'bar',
+            data: {
+                labels: dashboardData.durationChart.daily.labels,
+                datasets: [{
+                    label: 'Trade Duration',
+                    data: dashboardData.durationChart.daily.data,
+                    backgroundColor: successColor,
+                    borderColor: successColor,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: gridColor
+                        },
+                        ticks: {
+                            color: textColor,
+                            font: {
+                                size: mobileFontSize
+                            },
+                            callback: function(value) {
+                                return value + ' min';
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: gridColor
+                        },
+                        ticks: {
+                            color: textColor,
+                            font: {
+                                size: mobileFontSize
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>
